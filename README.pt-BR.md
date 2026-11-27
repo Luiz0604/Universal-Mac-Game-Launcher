@@ -37,6 +37,10 @@ Sem telemetria, sem contas, tudo fica no seu Mac (`~/Library/Application Support
 ./make_dmg.sh     # gera dist/GameLauncher-<versão>.dmg
 ```
 
+## Sobre o projeto
+
+Este app foi **criado com ajuda de IA (Claude, da Anthropic)**, com direção e testes do mantenedor numa biblioteca pessoal de jogos. É software livre (MIT), **sem garantias**: podem existir bugs, então reporte nas Issues. Contribuições são bem-vindas.
+
 ## Licença
 
 [MIT](LICENSE). Projeto sem vínculo com Valve, CodeWeavers, Microsoft, Sony, Nintendo ou Apple; as marcas pertencem aos seus donos.

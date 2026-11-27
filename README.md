@@ -63,6 +63,10 @@ Requires Xcode 16+ command-line tools (Swift 5.9+). No third-party dependencies.
 - The screenshot keys are only captured while a game launched through the app is running.
 - Controller home/guide button capture depends on macOS delivering that button to apps.
 
+## About this project
+
+This app was **built with AI assistance (Claude, by Anthropic)** and directed and tested by its maintainer on a personal game library. It is released as free software under the MIT license, **without warranty** — bugs are possible, so please report them in the issue tracker. Pull requests are welcome.
+
 ## Disclaimer
 
 Not affiliated with or endorsed by Valve, CodeWeavers, Microsoft, Sony, Nintendo or Apple. Steam, CrossOver, Xbox, PlayStation, DualShock, DualSense, Nintendo Switch, macOS and Metal are trademarks of their respective owners.
