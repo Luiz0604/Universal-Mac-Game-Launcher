@@ -371,8 +371,8 @@ struct ContentView: View {
             }
         }
         if !game.savePaths.isEmpty { Button("Fazer backup dos saves") { store.backup(game) } }
-        if let p = game.path {
-            Button("Mostrar no Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: p)]) }
+        if let u = Scanner.finderURL(for: game) {
+            Button("Mostrar no Finder") { NSWorkspace.shared.activateFileViewerSelecting([u]) }
         }
         Divider()
         Button("Remover da biblioteca", role: .destructive) { store.remove(game) }

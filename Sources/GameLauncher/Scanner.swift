@@ -37,6 +37,24 @@ enum Scanner {
         return nil
     }
 
+    /// Onde o jogo está no disco (para "Mostrar no Finder"): pasta do jogo na Steam,
+    /// o arquivo (.app/.exe) ou, em último caso, a pasta do bottle.
+    static func finderURL(for g: Game) -> URL? {
+        let fm = FileManager.default
+        if let id = g.steamAppID, let d = installDir(appID: id, bottle: g.bottle) {
+            for lib in libraryDirs(bottle: g.bottle) {
+                let u = lib.appendingPathComponent("common").appendingPathComponent(d)
+                if fm.fileExists(atPath: u.path) { return u }
+            }
+        }
+        if let p = g.path, fm.fileExists(atPath: p) { return URL(fileURLWithPath: p) }
+        if let b = g.bottle {
+            let u = Paths.bottles.appendingPathComponent(b)
+            if fm.fileExists(atPath: u.path) { return u }
+        }
+        return nil
+    }
+
     static func bottleNames() -> [String] {
         let items = (try? FileManager.default.contentsOfDirectory(atPath: Paths.bottles.path)) ?? []
         return items.filter { !$0.hasPrefix(".") }.sorted()
