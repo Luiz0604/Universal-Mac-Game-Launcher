@@ -1,0 +1,8 @@
+.DS_Store
+.build/
+.swiftpm/
+*.app
+dist/
+AppIcon.iconset/
+*.bak*
+games.json
