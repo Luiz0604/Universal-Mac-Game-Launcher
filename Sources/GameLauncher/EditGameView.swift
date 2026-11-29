@@ -31,6 +31,29 @@ struct EditGameView: View {
                         ForEach(GameStatus.allCases) { Text($0.label).tag(GameStatus?.some($0)) }
                     }
                 }
+                Section("O que é aberto") {
+                    if draft.steamAppID != nil || draft.kind == .steam {
+                        TextField("ID do jogo na Steam", text: Binding(
+                            get: { draft.steamAppID ?? "" },
+                            set: { draft.steamAppID = $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0.trimmingCharacters(in: .whitespaces) }))
+                    }
+                    if draft.kind == .crossover {
+                        Picker("Bottle", selection: Binding(get: { draft.bottle ?? "" }, set: { draft.bottle = $0.isEmpty ? nil : $0 })) {
+                            ForEach(Scanner.bottleNames() + ((draft.bottle.map { [$0] } ?? []).filter { !Scanner.bottleNames().contains($0) }), id: \.self) { Text($0).tag($0) }
+                        }
+                    }
+                    if draft.kind != .steam && !(draft.kind == .crossover && draft.steamAppID != nil) {
+                        HStack {
+                            Text(draft.path ?? String(localized: "(nenhum arquivo escolhido)"))
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                            Spacer()
+                            Button("Trocar arquivo…") { chooseTarget() }
+                        }
+                    }
+                    if Scanner.isUninstalled(draft) {
+                        Text("Não encontrei esse arquivo/pasta no disco.").font(.caption).foregroundStyle(.orange)
+                    }
+                }
                 Section("Coleções") {
                     ForEach(store.allCollections, id: \.self) { c in
                         Toggle(c, isOn: Binding(
@@ -152,6 +175,7 @@ struct EditGameView: View {
         let d = draft
         store.mutate(d.id) {
             $0.name = d.name; $0.isFavorite = d.isFavorite; $0.status = d.status; $0.notes = d.notes
+            $0.steamAppID = d.steamAppID; $0.path = d.path; $0.bottle = d.bottle
             $0.collections = d.collections; $0.coverPath = d.coverPath; $0.savePaths = d.savePaths
         }
     }
@@ -166,6 +190,22 @@ struct EditGameView: View {
         let p = NSOpenPanel()
         p.allowedContentTypes = [.image]
         if p.runModal() == .OK, let url = p.url, let path = Covers.save(imageAt: url) { draft.coverPath = path }
+    }
+
+    private func chooseTarget() {
+        let p = NSOpenPanel()
+        p.canChooseFiles = true
+        p.treatsFilePackagesAsDirectories = draft.kind == .crossover
+        if draft.kind == .native {
+            p.allowedContentTypes = [.applicationBundle]
+            p.directoryURL = URL(fileURLWithPath: "/Applications")
+        } else if let b = draft.bottle {
+            p.directoryURL = Paths.bottles.appendingPathComponent(b)
+        } else { p.directoryURL = Paths.bottles }
+        if p.runModal() == .OK, let url = p.url {
+            draft.path = url.path
+            if draft.kind == .crossover, let b = Scanner.bottle(forPath: url.path), Scanner.bottleNames().contains(b) { draft.bottle = b }
+        }
     }
 
     private func addFolder() {

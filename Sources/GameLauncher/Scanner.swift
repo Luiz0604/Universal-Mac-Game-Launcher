@@ -55,6 +55,24 @@ enum Scanner {
         return nil
     }
 
+    private static func hasSteamFolder(_ g: Game) -> Bool {
+        guard let id = g.steamAppID, let d = installDir(appID: id, bottle: g.bottle) else { return false }
+        return libraryDirs(bottle: g.bottle).contains {
+            FileManager.default.fileExists(atPath: $0.appendingPathComponent("common").appendingPathComponent(d).path)
+        }
+    }
+
+    /// true quando temos certeza de que o jogo não está mais no disco.
+    static func isUninstalled(_ g: Game) -> Bool {
+        let fm = FileManager.default
+        if let b = g.bottle, !fm.fileExists(atPath: Paths.bottles.appendingPathComponent(b).path) { return true }
+        if g.steamAppID != nil {
+            return !hasSteamFolder(g) && !(g.path.map { fm.fileExists(atPath: $0) } ?? false)
+        }
+        if let p = g.path { return !fm.fileExists(atPath: p) }
+        return false
+    }
+
     static func bottleNames() -> [String] {
         let items = (try? FileManager.default.contentsOfDirectory(atPath: Paths.bottles.path)) ?? []
         return items.filter { !$0.hasPrefix(".") }.sorted()

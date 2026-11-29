@@ -173,3 +173,12 @@
 "Nada novo." = "Nada nuevo.";
 "Capas encontradas: %lld de %lld" = "Portadas encontradas: %lld de %lld";
 "Bottle: %@" = "Bottle: %@";
+"Desinstalado" = "Desinstalado";
+"“%@” não está instalado" = "«%@» no está instalado";
+"Os arquivos do jogo não foram encontrados (desinstalado ou disco desconectado). Reinstale ou remova da biblioteca." = "No se encontraron los archivos del juego (desinstalado o disco desconectado). Reinstálalo o quítalo de la biblioteca.";
+"O que é aberto" = "Qué se abre";
+"ID do jogo na Steam" = "ID del juego en Steam";
+"Bottle" = "Bottle";
+"(nenhum arquivo escolhido)" = "(ningún archivo elegido)";
+"Trocar arquivo…" = "Cambiar archivo…";
+"Não encontrei esse arquivo/pasta no disco." = "No encuentro ese archivo/carpeta en el disco.";

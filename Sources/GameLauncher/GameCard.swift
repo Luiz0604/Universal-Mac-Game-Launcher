@@ -4,8 +4,15 @@ import AppKit
 /// A capa do jogo: imagem escolhida > capa da Steam > ícone do app > letra colorida.
 struct CoverView: View {
     let game: Game
+    @ObservedObject private var store = GameStore.shared
 
     var body: some View {
+        content
+            .saturation(store.isMissing(game) ? 0 : 1)
+            .opacity(store.isMissing(game) ? 0.45 : 1)
+    }
+
+    @ViewBuilder private var content: some View {
         if let p = game.coverPath, let img = NSImage(contentsOfFile: p) {
             Image(nsImage: img).resizable().scaledToFill()
         } else if let id = game.steamAppID {
@@ -87,6 +94,7 @@ struct GameCard: View {
 
     private var badges: some View {
         HStack(spacing: 4) {
+            if store.isMissing(game) { badge(String(localized: "Desinstalado"), "trash.slash", .gray) }
             if isRunning { badge(String(localized: "Jogando"), "circle.fill", .green) }
             if let s = game.status { badge(s.label, s.symbol, s.color) }
         }
@@ -130,6 +138,7 @@ struct GameRow: View {
 
             HStack(spacing: 4) {
                 if isLaunching { tag(String(localized: "Abrindo…"), "hourglass", .orange) }
+                if store.isMissing(game) { tag(String(localized: "Desinstalado"), "trash.slash", .gray) }
                 if isRunning { tag(String(localized: "Jogando"), "circle.fill", .green) }
                 if let s = game.status { tag(s.label, s.symbol, s.color) }
             }

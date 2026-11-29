@@ -11,6 +11,8 @@ final class GameStore: ObservableObject {
     @Published var folders: [String] = [] { didSet { saveFolders() } }   // coleções (inclusive vazias)
     @Published private(set) var running: [UUID: [Int32]] = [:]
     @Published private(set) var launching: Set<UUID> = []
+    @Published private(set) var missing: Set<UUID> = []   // jogos desinstalados (arquivos sumiram)
+    func isMissing(_ g: Game) -> Bool { missing.contains(g.id) }
 
     private var matchers: [Matcher] = []
     private var installDirCache: [String: String] = [:]
@@ -119,6 +121,10 @@ final class GameStore: ObservableObject {
 
     // MARK: Jogar / encerrar
     func play(_ game: Game) {
+        if isMissing(game) {
+            Alerts.show(String(localized: "“\(game.name)” não está instalado"), String(localized: "Os arquivos do jogo não foram encontrados (desinstalado ou disco desconectado). Reinstale ou remova da biblioteca."))
+            return
+        }
         if isRunning(game) {
             if game.kind == .native, let p = game.path,
                let app = NSWorkspace.shared.runningApplications.first(where: { $0.bundleURL?.path == p }) {
@@ -213,11 +219,20 @@ final class GameStore: ObservableObject {
 
     private func startMonitor() {
         Task { [weak self] in
+            var tick = 0
             while !Task.isCancelled {
                 guard let self else { return }
                 let ms = self.matchers
                 let found = await Task.detached(priority: .utility) { ProcessScanner.find(ms) }.value
                 self.apply(found)
+                if tick % 5 == 0 {   // confere instalação a cada ~15 s
+                    let list = self.games
+                    let gone = await Task.detached(priority: .utility) {
+                        Set(list.filter { Scanner.isUninstalled($0) }.map(\.id))
+                    }.value
+                    if gone != self.missing { self.missing = gone }
+                }
+                tick += 1
                 try? await Task.sleep(for: .seconds(3))
             }
         }

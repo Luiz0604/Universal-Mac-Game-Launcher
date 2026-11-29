@@ -173,3 +173,12 @@
 "Nada novo." = "没有新内容。";
 "Capas encontradas: %lld de %lld" = "已找到封面：%lld / %lld";
 "Bottle: %@" = "Bottle：%@";
+"Desinstalado" = "已卸载";
+"“%@” não está instalado" = "“%@”未安装";
+"Os arquivos do jogo não foram encontrados (desinstalado ou disco desconectado). Reinstale ou remova da biblioteca." = "找不到游戏文件（已卸载或磁盘未连接）。请重新安装，或从资料库中移除。";
+"O que é aberto" = "启动目标";
+"ID do jogo na Steam" = "Steam 游戏 ID";
+"Bottle" = "Bottle";
+"(nenhum arquivo escolhido)" = "（未选择文件）";
+"Trocar arquivo…" = "更换文件…";
+"Não encontrei esse arquivo/pasta no disco." = "在磁盘上找不到该文件/文件夹。";
