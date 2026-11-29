@@ -42,12 +42,15 @@ struct EditGameView: View {
                             ForEach(Scanner.bottleNames() + ((draft.bottle.map { [$0] } ?? []).filter { !Scanner.bottleNames().contains($0) }), id: \.self) { Text($0).tag($0) }
                         }
                     }
-                    if draft.kind != .steam && !(draft.kind == .crossover && draft.steamAppID != nil) {
+                    if draft.kind != .steam {
                         HStack {
-                            Text(draft.path ?? String(localized: "(nenhum arquivo escolhido)"))
+                            Text(draft.path ?? (draft.steamAppID != nil ? String(localized: "(abre pela Steam do bottle)") : String(localized: "(nenhum arquivo escolhido)")))
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                             Spacer()
                             Button("Trocar arquivo…") { chooseTarget() }
+                            if draft.path != nil && draft.steamAppID != nil {
+                                Button("Limpar") { draft.path = nil }
+                            }
                         }
                     }
                     if Scanner.isUninstalled(draft) {
