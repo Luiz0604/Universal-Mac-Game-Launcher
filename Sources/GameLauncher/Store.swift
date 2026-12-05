@@ -225,7 +225,7 @@ final class GameStore: ObservableObject {
                 let ms = self.matchers
                 let found = await Task.detached(priority: .utility) { ProcessScanner.find(ms) }.value
                 self.apply(found)
-                if tick % 5 == 0 {   // confere instalação a cada ~15 s
+                if tick % 3 == 0 {   // confere instalação a cada ~15 s
                     let list = self.games
                     let gone = await Task.detached(priority: .utility) {
                         Set(list.filter { Scanner.isUninstalled($0) }.map(\.id))
@@ -233,7 +233,9 @@ final class GameStore: ObservableObject {
                     if gone != self.missing { self.missing = gone }
                 }
                 tick += 1
-                try? await Task.sleep(for: .seconds(3))
+                // Com jogo aberto (ou abrindo) confere a cada 3 s; parado, a cada 5 s — gasta menos bateria.
+                let busy = !self.running.isEmpty || !self.launching.isEmpty
+                try? await Task.sleep(for: .seconds(busy ? 3 : 5))
             }
         }
     }

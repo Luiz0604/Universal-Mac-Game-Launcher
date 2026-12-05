@@ -31,9 +31,15 @@ enum ProcessScanner {
     static func find(_ matchers: [Matcher]) -> [UUID: [Int32]] {
         let procs = list()
         var out: [UUID: [Int32]] = [:]
-        for m in matchers where !m.needles.isEmpty {
-            let pids = procs.filter { proc in m.needles.contains { proc.1.contains($0) } }.map { $0.0 }
-            if !pids.isEmpty { out[m.id] = pids }
+        // strstr (C) é dezenas de vezes mais rápido que String.contains do Foundation.
+        let needles: [(UUID, [[CChar]])] = matchers.filter { !$0.needles.isEmpty }
+            .map { ($0.id, $0.needles.map { Array($0.utf8CString) }) }
+        for (cmd, pid) in procs.map({ ($0.1, $0.0) }) {
+            cmd.withCString { c in
+                for (id, ns) in needles where ns.contains(where: { n in n.withUnsafeBufferPointer { strstr(c, $0.baseAddress!) != nil } }) {
+                    out[id, default: []].append(pid)
+                }
+            }
         }
         return out
     }
